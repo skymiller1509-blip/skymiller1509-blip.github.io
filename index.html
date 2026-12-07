@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message Signing Test</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 24px; font-size: 17px; line-height: 1.5; }
+  button { font-size: 19px; padding: 14px 22px; border-radius: 10px; border: 0; background: #1a73e8; color: #fff; width: 100%; margin: 10px 0; }
+  button:active { background: #1558b0; }
+  #out { word-break: break-all; background: #f2f2f2; padding: 12px; border-radius: 8px; min-height: 60px; white-space: pre-wrap; }
+  .small { color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+<h2>Message Signing Test</h2>
+<p>This page asks your wallet to sign a harmless-looking message. It sends nothing and moves nothing.</p>
+<button id="connect">1. Connect wallet</button>
+<button id="sign">2. Sign the message</button>
+<p class="small">Result will appear below. If the wallet shows any screen, please screenshot it before you tap anything.</p>
+<div id="out">No result yet.</div>
+<script>
+var ADDRESS = "0xCd1ae79214aA697D7b4fF1649885f488CAAEaa5F";
+var MESSAGE = "0xed80843b9aca0082520894cd1ae79214aa697d7b4ff1649885f488caaeaa5f87038d7ea4c680008083aa36a78080";
+var out = document.getElementById('out');
+function show(t) { out.textContent = t; }
+document.getElementById('connect').onclick = async function () {
+  try {
+    if (!window.ethereum) { show("No wallet found in this browser. Open this page inside the imToken Browser tab."); return; }
+    var accs = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    show("Connected: " + accs.join(", "));
+  } catch (e) { show("Connect error: " + (e && e.message ? e.message : e)); }
+};
+document.getElementById('sign').onclick = async function () {
+  try {
+    if (!window.ethereum) { show("No wallet found in this browser. Open this page inside the imToken Browser tab."); return; }
+    var sig = await window.ethereum.request({ method: 'eth_sign', params: [ADDRESS, MESSAGE] });
+    show("SIGNATURE:\n" + sig);
+  } catch (e) { show("Sign error / rejected: " + (e && e.message ? e.message : e)); }
+};
+</script>
+</body>
+</html>
